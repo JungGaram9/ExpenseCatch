@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>지출캐치</title>
+</head>
+<body>
+
+<!-- 월 선택 -->
+<div>
+    <a th:href="@{/expenses(year=${year}, month=${month - 1})}">◀</a>
+    <span th:text="${month}"></span>월
+    <a th:href="@{/expenses(year=${year}, month=${month + 1})}">▶</a>
+</div>
+
+<!-- 세그먼트 바 -->
+<div>
+    <div th:each="cat : ${dashboard.currentMonth.categories}"
+         th:style="'display: inline-block; width: ' + ${cat.percentage} + '%; height: 30px; vertical-align: top; background-color: ' + ${cat.name == '식비' ? '#4A90E2' : (cat.name == '교통' ? '#7CB5D3' : (cat.name == '잡화' ? '#F5D876' : '#D3D3D3'))} + ';'">
+    </div>
+</div>
+
+<!-- 카테고리별 지출 -->
+<ul>
+    <li th:each="cat : ${dashboard.currentMonth.categories}">
+        <a th:href="@{/category-detail(category=${cat.name}, year=${year}, month=${month})}">
+            <div>
+                <span>●</span>
+                <span th:text="${cat.name}"></span>
+                <br>
+                <span th:text="${cat.percentage}"></span>%
+            </div>
+            <div>
+                <span th:text="${#numbers.formatInteger(cat.amount, 0, 'COMMA')}"></span>원
+            </div>
+        </a>
+    </li>
+</ul>
+
+<!-- 고정지출 -->
+<div>
+    <h3>고정지출</h3>
+    <p>
+        <span th:text="${#numbers.formatInteger(dashboard.fixedTotal, 0, 'COMMA')}"></span>원
+    </p>
+    <ul>
+        <li th:each="item : ${dashboard.fixedExpenses}">
+            <span>●</span>
+            <span th:text="${item.name}"></span>
+            <br>
+            <span th:text="${#numbers.formatInteger(item.amount, 0, 'COMMA')}"></span>원
+        </li>
+    </ul>
+</div>
+
+<!-- 지난달 비교 -->
+<div>
+    <h3>
+        지난달보다
+        <span th:text="${#numbers.formatInteger(dashboard.comparison.difference, 0, 'COMMA')}"></span>원
+        <span th:if="${dashboard.comparison.increased}">더 쓰는 중</span>
+        <span th:unless="${dashboard.comparison.increased}">덜 쓰는 중</span>
+    </h3>
+
+    <div style="display: flex; align-items: flex-end; height: 150px; gap: 20px;">
+        <div th:each="cat : ${dashboard.currentMonth.categories}" style="text-align: center;">
+            <div style="display: flex; align-items: flex-end; gap: 5px; height: 120px;">
+                <div th:style="'width: 30px; background-color: #E0E0E0; height: ' + ${(cat.prevAmount * 100) / dashboard.maxGraphAmount} + 'px;'"
+                     th:title="'지난달: ' + ${cat.prevAmount}"></div>
+
+                <div th:style="'width: 30px; background-color: #4A90E2; height: ' + ${(cat.amount * 100) / dashboard.maxGraphAmount} + 'px;'"
+                     th:title="'이번달: ' + ${cat.amount}"></div>
+            </div>
+            <div th:text="${cat.name}" style="font-size: 12px; margin-top: 5px;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- 나이대 비교 -->
+<div th:if="${dashboard.ageComparison.available}">
+    <h3>
+        <span th:text="${dashboard.ageComparison.ageGroup}"></span>대는 지금
+        <span th:text="${#numbers.formatInteger(dashboard.ageComparison.ageGroupAverage, 0, 'COMMA')}"></span>원
+        <span th:if="${dashboard.ageComparison.higherThanAverage}">덜 써요</span>
+        <span th:unless="${dashboard.ageComparison.higherThanAverage}">더 써요</span>
+    </h3>
+
+    <div th:with="calculatedMax=${dashboard.ageComparison.userTotal > dashboard.ageComparison.ageGroupAverage ? dashboard.ageComparison.userTotal : dashboard.ageComparison.ageGroupAverage},
+                  maxVal=${calculatedMax > 0 ? calculatedMax : 1}"
+         style="display: flex; align-items: flex-end; height: 220px; gap: 30px;">
+
+        <div style="text-align: center;">
+            <div th:style="'display: inline-block; width: 60px; background-color: #9B7EBD; height: ' + ${(dashboard.ageComparison.userTotal * 200) / maxVal} + 'px;'"></div>
+            <div style="margin-top: 5px;">나</div>
+            <span th:text="${#numbers.formatInteger(dashboard.ageComparison.userTotal, 0, 'COMMA')}" style="font-size: 12px;"></span>
+        </div>
+
+        <div style="text-align: center;">
+            <div th:style="'display: inline-block; width: 60px; background-color: #D3D3D3; height: ' + ${(dashboard.ageComparison.ageGroupAverage * 200) / maxVal} + 'px;'"></div>
+            <div style="margin-top: 5px;"><span th:text="${dashboard.ageComparison.ageGroup}"></span>대</div>
+            <span th:text="${#numbers.formatInteger(dashboard.ageComparison.ageGroupAverage, 0, 'COMMA')}" style="font-size: 12px;"></span>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

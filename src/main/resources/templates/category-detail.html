@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${category} + ' 상세내역'"></title>
+</head>
+<body>
+
+<!-- 뒤로가기 -->
+<div>
+    <a th:href="@{/expenses(year=${year}, month=${month})}">← 뒤로</a>
+</div>
+
+<!-- 카테고리 헤더 -->
+<div>
+    <h2>
+        <span th:text="${month}"></span>월
+        <span th:text="${category}"></span>
+    </h2>
+    <h1>
+        총 <span th:text="${#numbers.formatInteger(totalAmount, 0, 'COMMA')}"></span>원
+    </h1>
+    <p>
+        <span th:text="${itemCount}"></span>회
+    </p>
+    <span>●</span>
+</div>
+
+<!-- 상세 내역 리스트 -->
+<div>
+    <ul>
+        <li th:each="item : ${details}">
+            <div>
+                <p>
+                    <span th:text="${item.date}"></span>
+                    <span th:text="${item.merchantName}"></span>
+                </p>
+                <p>
+                    <span th:text="${#numbers.formatInteger(item.amount, 0, 'COMMA')}"></span>원
+                </p>
+                <p th:text="${item.additionalInfo}"></p>
+            </div>
+        </li>
+    </ul>
+</div>
+
+</body>
+</html>
