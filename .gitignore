@@ -37,4 +37,4 @@ out/
 .vscode/
 
 ### 제외할 파일 ###
-src\main\resources\fir-service-account-863b4-07414c07d294.json
+\src\main\resources\fir-service-account-863b4-07414c07d294.json
