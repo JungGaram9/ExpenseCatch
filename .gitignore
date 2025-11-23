@@ -35,3 +35,6 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### 제외할 파일 ###
+/src/main/resources/7414c07d294.json
